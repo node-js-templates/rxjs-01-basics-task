@@ -3,7 +3,7 @@ const Operators = require("rxjs");
 const clock$ = require("../emitter");
 
 describe("main", () => {
-  it("calls necessary functions, logs correct data", () => {
+  it("maps even positions to tock, logs the error message, and logs completion", () => {
     console.log = jest.fn();
     const pipeSpy = jest.spyOn(clock$, "pipe");
     const catchErrorSpy = jest.spyOn(Operators, "catchError");
@@ -11,7 +11,9 @@ describe("main", () => {
 
     require("../main");
     expect(console.log).not.toHaveBeenCalled();
-    jest.runAllTimers();
+
+    jest.advanceTimersByTime(5500);
+
     expect(console.log).toHaveBeenNthCalledWith(1, "tick");
     expect(console.log).toHaveBeenNthCalledWith(2, "tock");
     expect(console.log).toHaveBeenNthCalledWith(3, "tick");
@@ -22,8 +24,10 @@ describe("main", () => {
       7,
       "Observer got a complete notification"
     );
-    expect(pipeSpy).toHaveBeenCalled();
-    expect(catchErrorSpy).toHaveBeenCalled();
-    expect(mapSpy).toHaveBeenCalled();
-  }, 1);
+    expect(console.log).toHaveBeenCalledTimes(7);
+
+    const mapOperator = mapSpy.mock.results[0]?.value;
+    const catchErrorOperator = catchErrorSpy.mock.results[0]?.value;
+    expect(pipeSpy).toHaveBeenCalledWith(mapOperator, catchErrorOperator);
+  });
 });
